@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>User App</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+
+  <div class="bg-white p-6 rounded-lg shadow-md w-full max-w-md">
+
+    <h2 class="text-2xl font-bold mb-4 text-center">Add User</h2>
+
+    <input
+      id="name"
+      placeholder="Name"
+      class="w-full border border-gray-300 p-2 rounded mb-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+    />
+
+    <input
+      id="email"
+      placeholder="Email"
+      class="w-full border border-gray-300 p-2 rounded mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
+    />
+
+    <button
+      onclick="addUser()"
+      class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition"
+    >
+      Add User
+    </button>
+
+    <h2 class="text-xl font-bold mt-6 mb-3">User List</h2>
+
+    <ul id="list" class="space-y-2 text-gray-700"></ul>
+
+  </div>
+
+  <script>
+    const list = document.getElementById("list");
+
+    function loadUsers() {
+      fetch("http://localhost:5000/api/users")
+        .then(res => res.json())
+        .then(users => {
+          list.innerHTML = "";
+          users.forEach(u => {
+            const li = document.createElement("li");
+            li.className = "border p-2 rounded";
+            li.textContent = u.name + " - " + u.email;
+            list.appendChild(li);
+          });
+        });
+    }
+
+    function addUser() {
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+
+      if (!name || !email) {
+        alert("Name and Email are required");
+        return;
+      }
+
+      fetch("http://localhost:5000/api/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email })
+      })
+      .then(() => {
+        document.getElementById("name").value = "";
+        document.getElementById("email").value = "";
+        loadUsers();
+      });
+    }
+
+    loadUsers();
+  </script>
+
+</body>
+</html>
